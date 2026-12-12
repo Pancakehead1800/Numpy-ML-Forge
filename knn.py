@@ -19,7 +19,7 @@ class KNN:
         distances = np.maximum(neighbors_squared + X_squared.T - 2 * (self.neighbors @ X.T), 0).T
 
         indices = np.argpartition(distances, self.k, axis=1)[:, :self.k]
-        near_distances = np.take_along_axis(distances, indices)
+        near_distances = np.take_along_axis(distances, indices, axis=1)
         weights = 1.0 / (np.sqrt(near_distances) + 1e-8) # (batch_size, k)
 
         encoded_preds = self.labels[indices]                # (batch_size, k, classes)
