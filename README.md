@@ -33,6 +33,13 @@ In [main.ipynb](main.ipynb), I compare these algorithms on handwritten digits. O
 3. `transform(X)` Transform input data (Transformers, like PCA).
 4. `evaluate(X, y)` Evaluate model (Supervised models).
 
+**TODO:**
+1. **Linear Regression** with *Lasso* (ISTA, Coordinate Descent) and *Ridge* (with SVD speed-ups) regularizors
+2. **Kernel Methods** (mainly to the **SVM**)
+3. More Gradient Descent methods (idk if i can generalize them tho, so they might be individual implementations)
+4. **Decision Trees** (we never learned about them, but I think they're pretty commonly used)
+
+
 
 **Résumé Description**
 

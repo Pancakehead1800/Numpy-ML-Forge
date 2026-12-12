@@ -4,19 +4,33 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 class NeuralNetwork:
-    def __init__(self, layers, activator="relu", loss="mse", lr=0.01, add_noise=False, noise_level=0.01):
+    def __init__(
+            self, 
+            layers, 
+            activator="relu", 
+            loss="mse", 
+            lr=None,
+            noise_level=None, 
+            dropout=None,
+            verbose=None
+        ):
         # network dimensions
         self.layers  = layers
         self.biases  = []
         self.weights = []
+
         # randomizer
         self.rng     = np.random.default_rng(seed=50)
-        # hyperparameters and methods
-        self.lr          = lr
+
+        # methods
         self.activator   = activator
         self.loss        = loss
-        self.add_noise   = add_noise
+
+        # hyperparameters
+        self.lr          = lr
         self.noise_level = noise_level
+        self.dropout     = dropout
+        self.verbose     = verbose
 
         for L in range(len(layers)-1):
             in_dim  = layers[L]
@@ -126,11 +140,12 @@ class NeuralNetwork:
     
 
     # Training with Gradient Descent
-    def fit(self, X, y, epochs=100, batch_size=64, X_test=None, y_test=None, lr=None, add_noise=None, noise_level=None, verbose=False):
+    def fit(self, X, y, epochs=100, batch_size=64, X_test=None, y_test=None, lr=0.01, noise_level=0.0, verbose=False, dropout=0):
 
-        if lr is None: lr = self.lr
-        if add_noise is None: add_noise = self.add_noise
-        if noise_level is None: noise_level = self.noise_level
+        # ensure hyperparameters are within proper range
+        dropout = np.clip(dropout, 0.0, 1.0)
+        noise_level = np.maximum(noise_level, 0.0)
+        lr = np.maximum(lr, 0.0)
 
         history = {
             "train_loss": [],
@@ -141,7 +156,8 @@ class NeuralNetwork:
 
         # shuffle data matrix for stochastic gradient descent
         order = self.rng.permutation(X.shape[0])
-        X, y = X[order], y[order]
+        cutoff = int(X.shape[0] * (1.0 - dropout))
+        X, y = X[order[:cutoff], :], y[order[:cutoff], :]
 
         for epoch in range(epochs):
             # train with data
@@ -151,7 +167,7 @@ class NeuralNetwork:
                 y_batch = y[i:i+batch_size]
 
                 # add noise if desired
-                if add_noise:
+                if noise_level > 0.0:
                     X_batch = self._add_noise(X_batch, noise_level=noise_level)
 
                 # stochastic gradient descent
